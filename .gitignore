@@ -1,6 +1,18 @@
+# Dependencies
 node_modules/
 **/node_modules/
+
+# Backup files
 **/*.backup
 **/*-backup
-**/.git/
-*.log
+
+# Development-only files (not part of the submitted assignment)
+Miniproject_Wash/.vscode/
+Miniproject_Wash/MiniProject_Wash.code-workspace
+Miniproject_Wash/presentation.html
+Miniproject_Wash/README-PostgreSQL.md
+Miniproject_Wash/start-tunnel.bat
+Miniproject_Wash/update-permanent-url.ps1
+Miniproject_Wash/update-slide-qr.js
+Miniproject_Wash/generate-evidence.js
+Miniproject_Wash/evidence/evidence.html
