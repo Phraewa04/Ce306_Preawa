@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8">
+<title>WASHCONNECT — หลักฐานผลการทำงาน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:'Prompt',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;padding:36px 44px}
+  header{background:linear-gradient(135deg,#0f172a,#0369a1);color:#fff;border-radius:18px;padding:28px 34px;margin-bottom:24px}
+  header h1{margin:0;font-size:32px} header p{margin:6px 0 0;color:#bae6fd;font-size:16px}
+  .badges{margin-top:14px} .badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    padding:5px 14px;border-radius:999px;font-size:13px;margin-right:8px}
+  h2{font-size:22px;color:#0f172a;margin:26px 0 12px;border-left:5px solid #14b8a6;padding-left:12px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;text-align:center}
+  .card-name{font-weight:700;font-size:16px} .card-meta{font-size:13px;color:#64748b;margin:6px 0}
+  .card-price{font-size:20px;font-weight:700;color:#0284c7} .card-status{margin-top:8px;font-size:13px;color:#047857}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+  th{background:#0f172a;color:#fff;text-align:left;padding:10px 12px}
+  td{padding:9px 12px;border-bottom:1px solid #e2e8f0}
+  tr:nth-child(even) td{background:#f8fafc}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .stat{background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:16px;text-align:center}
+  .stat b{display:block;font-size:30px;color:#0284c7} .stat span{font-size:14px;color:#64748b}
+  .cols{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
+  .panel h3{margin:0 0 10px;font-size:17px}
+  .panel img{width:180px;height:180px;image-rendering:pixelated;display:block;margin:0 auto 10px}
+  ul{margin:0;padding-left:20px;font-size:14px;line-height:1.8}
+  footer{margin-top:26px;text-align:center;color:#64748b;font-size:14px}
+</style></head><body>
+<header>
+  <h1>🧺 WASHCONNECT — หลักฐานผลการทำงาน</h1>
+  <p>ระบบเครื่องซักผ้าส่วนกลางคอนโดมิเนียม · CE306 Mini Project</p>
+  <div class="badges">
+    <span class="badge">PostgreSQL Ce 306</span>
+    <span class="badge">Node.js API</span>
+    <span class="badge">QR จำลอง (DEMO)</span>
+    <span class="badge">Cloudflare Tunnel</span>
+  </div>
+</header>
+
+<h2>1. สถานะตู่ซักผ้าทั้งระบบ (5 ตู้)</h2>
+<div class="grid">
+    <div class="card">
+      <div class="card-name">ตู้ซักผ้า 1</div>
+      <div class="card-meta">ความจุ 10 กก.</div>
+      <div class="card-price">30 บาท</div>
+      <div class="card-status status-available">available</div>
+    </div>
+    <div class="card">
+      <div class="card-name">ตู้ซักผ้า 2</div>
+      <div class="card-meta">ความจุ 10 กก.</div>
+      <div class="card-price">35 บาท</div>
+      <div class="card-status status-available">available</div>
+    </div>
+    <div class="card">
+      <div class="card-name">ตู้ซักผ้า 3</div>
+      <div class="card-meta">ความจุ 12 กก.</div>
+      <div class="card-price">40 บาท</div>
+      <div class="card-status status-available">available</div>
+    </div>
+    <div class="card">
+      <div class="card-name">ตู้ซักผ้า 4</div>
+      <div class="card-meta">ความจุ 15 กก.</div>
+      <div class="card-price">50 บาท</div>
+      <div class="card-status status-available">available</div>
+    </div>
+    <div class="card">
+      <div class="card-name">ตู้ซักผ้า 5</div>
+      <div class="card-meta">ความจุ 20 กก.</div>
+      <div class="card-price">60 บาท</div>
+      <div class="card-status status-available">available</div>
+    </div></div>
+
+<h2>2. สรุปการใช้งานวันที่ 2026-11-30</h2>
+<div class="stats">
+  <div class="stat"><b>3</b><span>ครั้งที่ซักสำเร็จ</span></div>
+  <div class="stat"><b>6</b><span>ครั้งที่ยกเลิก</span></div>
+  <div class="stat"><b>100</b><span>รายได้ (บาท)</span></div>
+  <div class="stat"><b>24</b><span>ลูกบ้านในระบบ</span></div>
+</div>
+
+<h2>3. ประวัติการจอง / usage_history</h2>
+<table><thead><tr><th>เวลาเริ่ม</th><th>ตู้</th><th>ห้อง</th><th>ลูกบ้าน</th><th>ระยะเวลา</th><th>ค่าซัก</th><th>ชำระ</th><th>สถานะ</th></tr></thead>
+<tbody>
+    <tr>
+      <td>30 พ.ย. 2569 03:29</td>
+      <td>ตู้ซักผ้า 2</td>
+      <td>105</td>
+      <td>ประวิตร รอบรู้</td>
+      <td>15 นาที</td>
+      <td>35 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>ยกเลิก</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 03:11</td>
+      <td>ตู้ซักผ้า 3</td>
+      <td>124</td>
+      <td>กิตติศักดิ์ วงศ์สุข</td>
+      <td>10 นาที</td>
+      <td>40 บาท</td>
+      <td>QR จำลอง</td>
+      <td>ยกเลิก</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 02:45</td>
+      <td>ตู้ซักผ้า 1</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>45 นาที</td>
+      <td>30 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>เสร็จแล้ว</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 02:44</td>
+      <td>ตู้ซักผ้า 2</td>
+      <td>102</td>
+      <td>สมหญิง รักสะอาด</td>
+      <td>30 นาที</td>
+      <td>35 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>เสร็จแล้ว</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 02:40</td>
+      <td>ตู้ซักผ้า 1</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>30 นาที</td>
+      <td>30 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>ยกเลิก</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 02:09</td>
+      <td>ตู้ซักผ้า 2</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>30 นาที</td>
+      <td>35 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>เสร็จแล้ว</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 02:08</td>
+      <td>ตู้ซักผ้า 3</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>45 นาที</td>
+      <td>40 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>ยกเลิก</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 01:44</td>
+      <td>ตู้ซักผ้า 1</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>60 นาที</td>
+      <td>30 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>ยกเลิก</td>
+    </tr>
+    <tr>
+      <td>30 พ.ย. 2569 01:39</td>
+      <td>ตู้ซักผ้า 2</td>
+      <td>101</td>
+      <td>สมชาย ใจดี</td>
+      <td>45 นาที</td>
+      <td>35 บาท</td>
+      <td>เหรียญที่ตู้</td>
+      <td>ยกเลิก</td>
+    </tr></tbody></table>
+
+<h2>4. ข้อมูลสนับสนุน</h2>
+<div class="cols">
+  <div>
+    <div class="panel"><h3>ตัวอย่างลูกบ้าน (รหัสไม่ซ้ำกัน)</h3>
+      <table><thead><tr><th>ห้อง</th><th>ชื่อ</th><th>รหัส</th></tr></thead><tbody>
+    <tr><td>101</td><td>สมชาย ใจดี</td><td>5101</td></tr>
+    <tr><td>102</td><td>สมหญิง รักสะอาด</td><td>5102</td></tr>
+    <tr><td>103</td><td>วิชัย มุ่งมั่น</td><td>5103</td></tr>
+    <tr><td>104</td><td>นริศรา สดใส</td><td>5104</td></tr>
+    <tr><td>105</td><td>ประวิตร รอบรู้</td><td>5105</td></tr>
+    <tr><td>106</td><td>กัญญา มีสุข</td><td>5106</td></tr>
+    <tr><td>107</td><td>ธนากร เจริญพร</td><td>5107</td></tr>
+    <tr><td>108</td><td>ศิริพร งามตา</td><td>5108</td></tr></tbody></table>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>สรุปแยกตามตู้</h3><ul>
+    <li>ตู้ซักผ้า 1 — 1 ครั้ง / 30 บาท</li>
+    <li>ตู้ซักผ้า 2 — 2 ครั้ง / 70 บาท</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>QR จำลองสำหรับชำระเงิน</h3>
+    <img src="data:image/png;base64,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" alt="QR DEMO">
+    <div style="text-align:center;font-size:13px;color:#92400e;font-weight:600">
+      ทดสอบเท่านั้น ห้ามโอนเงิน
+    </div>
+  </div>
+</div>
+
+<footer>สร้างจากข้อมูลจริงผ่าน REST API · 30/11/2569 04:59:53<br>
+GitHub: https://github.com/Phraewa04/Ce306</footer>
+</body></html>
