@@ -1,3 +1,16 @@
+/**
+ * admin.js — สคริปต์หน้าเว็บฝั่งแอดมิน (admin.html)
+ * เรียก API:
+ *   POST /api/login/admin          ล็อกอินด้วยรหัสแอดมิน
+ *   GET  /api/state                สถานะตู้ + pendingChecks + pendingRefunds (poll ทุก 3 วินาที)
+ *   POST /api/admin/machines       เพิ่มตู้
+ *   PUT  /api/admin/machines/:id   เปลี่ยนสถานะ/แก้ข้อมูลตู้
+ *   DELETE /api/admin/machines/:id ลบตู้
+ *   POST /api/admin/check          ยืนยันตรวจสอบหลังซักเสร็จ
+ *   POST /api/admin/refund         ยืนยันโอนเงินคืนลูกบ้าน (QR)
+ *   GET  /api/admin/history        ประวัติการใช้งานรายวัน
+ *   GET/POST/DELETE /api/admin/residents  จัดการลูกบ้าน
+ */
 const $ = (s) => document.querySelector(s);
 let pw = sessionStorage.getItem('wash_admin') || '';
 let pollCount = 0;
@@ -22,6 +35,13 @@ function fmtCountdown(ms) {
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+// แสดงเบอร์โทรแบบ 0xx-xxx-xxxx
+function formatPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return digits || '-';
 }
 
 function tickClock() {
@@ -88,6 +108,9 @@ function enterAdmin() {
   }
   tickClock();
   poll();
+  // โหลดตารางประวัติ + แดชบอร์ดทันทีหลังล็อกอิน (ไม่ต้องรอ 30 วินาที)
+  loadHistory();
+  loadDashboard();
 }
 
 function onLogout() {
@@ -108,9 +131,13 @@ async function poll() {
       populateHistorySelect(data.machines);
     }
     if (data.pendingChecks) renderAlerts(data.pendingChecks);
+    if (data.pendingRefunds) renderRefunds(data.pendingRefunds);
   } catch (err) {}
   loadResidents();
-  if (pollCount % 10 === 0) loadHistory(); // รีเฟรชประวัติทุก 30 วินาที
+  if (pollCount % 10 === 0) {
+    loadHistory();   // รีเฟรชตารางประวัติทุก 30 วินาที
+    loadDashboard(); // รีเฟรชแดชบอร์ดสรุปทุก 30 วินาที
+  }
 }
 
 function renderAlerts(checks) {
@@ -166,6 +193,50 @@ function updateAlertTimers() {
   });
 }
 
+// แสดงรายการรอคืนเงิน (ลูกบ้านยกเลิกหลังชำระด้วย QR)
+// การ์ดจะบอกจำนวนเงิน เบอร์ PromptPay ของลูกบ้าน และปุ่มยืนยันว่าโอนคืนแล้ว
+function renderRefunds(refunds) {
+  const box = $('#admin-refunds');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!refunds.length) {
+    box.innerHTML = '<p class="muted">ไม่มีรายการรอคืนเงินตอนนี้</p>';
+    return;
+  }
+  refunds.forEach(r => {
+    // แจ้งเตือนครั้งแรกที่มีรายการรอคืนเงินใหม่
+    if (sessionStorage.getItem('admin_refund_notified_' + r.bookingId) !== '1') {
+      sessionStorage.setItem('admin_refund_notified_' + r.bookingId, '1');
+      playChime();
+      showToast(`มีรายการรอคืนเงิน ${r.price} บาท (ห้อง ${r.room})`, 'error', 6000);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('แจ้งเตือนแอดมิน: มีรายการรอคืนเงิน', {
+          body: `ห้อง ${r.room} ยกเลิกหลังชำระ QR — โอนคืน ${r.price} บาท ผ่าน PromptPay ${formatPhone(r.phone)}`
+        });
+      }
+    }
+    const card = document.createElement('div');
+    card.className = 'alert-card refund';
+    card.innerHTML = `
+      <div>
+        <strong>รอคืนเงิน ${r.price} บาท</strong>
+        <div>ห้อง ${escapeHtml(r.room)} (${escapeHtml(r.name)}) · ${escapeHtml(r.machineName)}</div>
+        <div>PromptPay: <strong>${escapeHtml(r.phone ? formatPhone(r.phone) : 'ไม่พบเบอร์โทร')}</strong></div>
+        <div class="alert-deadline muted">จองเวลา ${fmtTime(r.startAt)} น. · ยกเลิกหลังชำระ QR</div>
+      </div>
+      <button class="btn small warn" data-refund="${escapeHtml(r.bookingId)}">โอนคืนแล้ว / ยืนยัน</button>`;
+    card.querySelector('button').addEventListener('click', async () => {
+      if (!confirm(`ยืนยันว่าโอนเงินคืน ${r.price} บาท ให้ห้อง ${r.room} แล้วหรือไม่?`)) return;
+      const data = await api('/api/admin/refund', { method: 'POST', body: { bookingId: r.bookingId } });
+      if (data.ok) showToast('ยืนยันการคืนเงินแล้ว', 'success');
+      else showToast(data.error || 'ยืนยันการคืนเงินไม่สำเร็จ', 'error');
+      poll();
+    });
+    box.appendChild(card);
+  });
+}
+
+// วาดการ์ดตู้ซักผ้าฝั่งแอดมิน พร้อมปุ่มเปลี่ยนสถานะ/ลบ
 function renderMachines(machines) {
   const grid = $('#machines-grid');
   grid.innerHTML = '';
@@ -251,7 +322,10 @@ function historyStatus(x) {
   return '<span class="tag done">เสร็จแล้ว</span>';
 }
 
+// แสดงสถานะการชำระ + สถานะคืนเงิน (ถ้ามี) ในตารางประวัติ
 function paymentStatus(x) {
+  if (x.refundStatus === 'pending') return '<span class="tag refund-pending">รอคืนเงิน</span>';
+  if (x.refundStatus === 'refunded') return '<span class="tag refunded">คืนเงินแล้ว</span>';
   if (x.paymentMethod === 'qr') {
     return x.paid ? '<span class="tag paid">QR แล้ว</span>' : '<span class="tag unpaid">รอ QR</span>';
   }
@@ -290,9 +364,50 @@ async function loadHistory() {
     const perMachine = s.byMachine.length
       ? ' · ' + s.byMachine.map(m => `${escapeHtml(m.name)} ${m.count} ครั้ง (${m.income} บาท)`).join(' / ')
       : '';
-    $('#history-summary').textContent = `วันที่ ${date} · ใช้งาน ${s.count} ครั้ง · ยกเลิก ${s.cancelled} ครั้ง · รายได้รวม ${s.income} บาท${perMachine}`;
+    const refundText = s.pendingRefunds ? ` · รอคืนเงิน ${s.pendingRefunds} รายการ` : '';
+    $('#history-summary').textContent = `วันที่ ${date} · ใช้งาน ${s.count} ครั้ง · ยกเลิก ${s.cancelled} ครั้ง · รายได้รวม ${s.income} บาท${refundText}${perMachine}`;
   } catch (err) {
     showToast('โหลดประวัติไม่สำเร็จ', 'error');
+  }
+}
+
+// โหลดแดชบอร์ดสรุปการใช้งานรายวัน
+// ใช้ API เดียวกับตารางประวัติ (/api/admin/history) ซึ่งดึงข้อมูลจาก PostgreSQL
+// จึงตรงกับข้อมูลใน pgAdmin (ตาราง bookings และ view usage_history)
+async function loadDashboard() {
+  if (!pw) return;
+  const dateEl = $('#dashboard-date');
+  if (!dateEl || !dateEl.value) return;
+  const date = dateEl.value;
+  const tz = -new Date().getTimezoneOffset();
+  try {
+    const data = await api(`/api/admin/history?date=${encodeURIComponent(date)}&machineId=&tz=${tz}`);
+    if (!data.ok) { showToast(data.error || 'โหลดแดชบอร์ดไม่สำเร็จ', 'error'); return; }
+    const s = data.summary;
+    $('#dash-count').textContent = s.count;
+    $('#dash-cancelled').textContent = s.cancelled;
+    $('#dash-income').textContent = s.income;
+    $('#dash-refund').textContent = s.pendingRefunds || 0;
+    // ข้อความสรุปแบบเดียวกับตัวอย่าง: วันที่ ... · ใช้งาน X ครั้ง · ยกเลิก Y ครั้ง · รายได้รวม Z บาท
+    const caption = $('#dashboard-caption');
+    if (caption) {
+      caption.textContent = `วันที่ ${date} · ใช้งาน ${s.count} ครั้ง · ยกเลิก ${s.cancelled} ครั้ง · รายได้รวม ${s.income} บาท${s.pendingRefunds ? ` · รอคืนเงิน ${s.pendingRefunds} รายการ` : ''}`;
+    }
+
+    const box = $('#dashboard-machines');
+    box.innerHTML = '';
+    if (!s.byMachine.length) {
+      box.innerHTML = '<p class="muted">ไม่มีการใช้งานของตู้ในวันนี้</p>';
+      return;
+    }
+    s.byMachine.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'dash-machine';
+      el.innerHTML = `<strong>${escapeHtml(m.name)}</strong><span>${m.count} ครั้ง (${m.income} บาท)</span>`;
+      box.appendChild(el);
+    });
+  } catch (err) {
+    showToast('โหลดแดชบอร์ดไม่สำเร็จ', 'error');
   }
 }
 
@@ -329,11 +444,20 @@ async function loadResidents() {
 
 async function init() {
   $('#history-date').value = localDateString(new Date());
+  $('#dashboard-date').value = localDateString(new Date());
   $('#login-form').addEventListener('submit', onLogin);
   $('#logout-btn').addEventListener('click', onLogout);
   $('#load-history').addEventListener('click', loadHistory);
   $('#history-date').addEventListener('change', loadHistory);
   $('#history-machine').addEventListener('change', loadHistory);
+  $('#load-dashboard').addEventListener('click', loadDashboard);
+  $('#dashboard-date').addEventListener('change', loadDashboard);
+  // ปุ่ม "ดูแดชบอร์ด" ที่หัวหน้า — เลื่อนไปการ์ดแล้วโหลดข้อมูลล่าสุด
+  $('#goto-dashboard').addEventListener('click', () => {
+    const card = $('.dashboard-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    loadDashboard();
+  });
   $('#add-machine-form').addEventListener('submit', async e => {
     e.preventDefault();
     const body = {

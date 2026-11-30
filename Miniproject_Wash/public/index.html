@@ -48,6 +48,13 @@
       <button id="cancel-booking" class="btn danger small">ยกเลิกการจอง</button>
     </section>
 
+    <!-- แจ้งเตือนคืนเงิน: แสดงหลังลูกบ้านยกเลิกการจองที่ชำระด้วย QR แล้ว -->
+    <section id="refund-notice" class="card refund-card hidden">
+      <h3>แจ้งคืนเงินผ่าน PromptPay</h3>
+      <p id="refund-notice-text"></p>
+      <button id="close-refund-notice" class="btn ghost small">รับทราบ</button>
+    </section>
+
     <h2 style="margin: 8px 0 14px; color:#075985; font-weight:600;">สถานะตู้ซักผ้า</h2>
     <div id="machines-grid" class="machine-grid"></div>
   </main>

@@ -35,9 +35,41 @@
   <main id="admin-section" class="hidden">
     <div class="header-row">
       <h2>การแจ้งเตือนที่ต้องตรวจสอบ</h2>
-      <button id="logout-btn" class="btn ghost small">ออกจากระบบ</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="goto-dashboard" class="btn ghost small" type="button">ดูแดชบอร์ด</button>
+        <button id="logout-btn" class="btn ghost small">ออกจากระบบ</button>
+      </div>
     </div>
     <div id="admin-alerts" class="alert-stack"></div>
+
+    <h2 style="margin: 18px 0 12px; color:#075985; font-weight:600;">รายการรอคืนเงิน (ชำระด้วย QR)</h2>
+    <p class="muted" style="margin-bottom:12px">ลูกบ้านยกเลิกการจองหลังชำระด้วย QR แล้ว — กรุณาโอนคืนผ่าน PromptPay ตามเบอร์ที่แสดง แล้วกดยืนยัน</p>
+    <div id="admin-refunds" class="alert-stack"></div>
+
+    <!-- แดชบอร์ดสรุปการใช้งานรายวัน (ข้อมูลสดจาก PostgreSQL ตาราง bookings) -->
+    <div class="card dashboard-card">
+      <div class="dashboard-head">
+        <div>
+          <h3>แดชบอร์ดประวัติการใช้งานรายวัน</h3>
+          <p class="muted">ข้อมูลสดจาก PostgreSQL (Ce 306) · ตาราง bookings / view usage_history</p>
+        </div>
+        <div class="dashboard-controls">
+          <div>
+            <label for="dashboard-date">วันที่</label>
+            <input id="dashboard-date" type="date">
+          </div>
+          <button id="load-dashboard" class="btn primary small" type="button">รีเฟรช</button>
+        </div>
+      </div>
+      <p id="dashboard-caption" class="muted" style="margin-bottom:10px">วันที่ -</p>
+      <div id="dashboard-summary" class="dashboard-grid">
+        <div class="stat-card"><span>ใช้งาน</span><strong id="dash-count">-</strong><small>ครั้ง</small></div>
+        <div class="stat-card"><span>ยกเลิก</span><strong id="dash-cancelled">-</strong><small>ครั้ง</small></div>
+        <div class="stat-card income"><span>รายได้รวม</span><strong id="dash-income">-</strong><small>บาท</small></div>
+        <div class="stat-card refund"><span>รอคืนเงิน</span><strong id="dash-refund">-</strong><small>รายการ</small></div>
+      </div>
+      <div id="dashboard-machines" class="dashboard-machines"></div>
+    </div>
 
     <h2 style="margin: 18px 0 12px; color:#075985; font-weight:600;">สถานะตู้ซักผ้าทั้งหมด</h2>
     <p class="muted" style="margin-bottom:12px">เมื่อซักเสร็จ ระบบจะแจ้งเตือนให้ตรวจสอบและตั้งเป็นตู้ว่างภายใน 15 นาที</p>

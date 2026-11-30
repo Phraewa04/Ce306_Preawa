@@ -1,3 +1,13 @@
+/**
+ * resident.js — สคริปต์หน้าเว็บฝั่งลูกบ้าน (index.html)
+ * เรียก API:
+ *   POST /api/login/resident  ล็อกอินด้วยเลขห้อง + รหัส
+ *   GET  /api/config          ค่าตั้งต้น (PromptPay/DEMO/เหรียญ)
+ *   GET  /api/state           สถานะตู้ + การจองของฉัน (poll ทุก 3 วินาที)
+ *   GET  /api/promptpay-qr    ขอ QR ตามจำนวนเงิน
+ *   POST /api/book            จองตู้
+ *   POST /api/cancel          ยกเลิกการจอง (ถ้าจ่าย QR จะแจ้งคืนเงินผ่าน PromptPay)
+ */
 const $ = (s) => document.querySelector(s);
 const PICKUP_MS = 10 * 60 * 1000;
 
@@ -47,6 +57,34 @@ function payLabel(b) {
   return 'รอชำระด้วยเหรียญ 5/10 บาทที่ตู้';
 }
 
+// แสดงเบอร์โทรแบบ 0xx-xxx-xxxx เพื่อให้อ่านง่าย
+function formatPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return digits || '-';
+}
+
+// แสดงการ์ดแจ้งคืนเงินหลังลูกบ้านยกเลิกการจองที่ชำระด้วย QR
+// ข้อความระบุจำนวนเงินและเบอร์ PromptPay (เบอร์โทรศัพท์ที่ลงทะเบียน)
+function renderRefundNotice(refund) {
+  if (!refund || !refund.required) return;
+  const box = $('#refund-notice');
+  const text = $('#refund-notice-text');
+  if (!box || !text) return;
+  const phoneText = refund.phone ? formatPhone(refund.phone) : '';
+  text.innerHTML = phoneText
+    ? `ยกเลิกการจองแล้ว ระบบจะโอนเงินคืน <strong>${refund.amount} บาท</strong> ผ่าน PromptPay หมายเลข <strong>${escapeHtml(phoneText)}</strong> (เบอร์โทรศัพท์ที่ลงทะเบียน) ภายใน 1–3 วันทำการ กรุณาตรวจสอบยอดเงินในแอปธนาคาร`
+    : `ยกเลิกการจองแล้ว ระบบจะโอนเงินคืน <strong>${refund.amount} บาท</strong> ผ่าน PromptPay แต่ไม่พบเบอร์โทรศัพท์ที่ลงทะเบียน กรุณาติดต่อแอดมินเพื่อแจ้งเบอร์รับเงินคืน`;
+  box.classList.remove('hidden');
+}
+
+// ปิดการ์ดแจ้งคืนเงินและลบข้อความที่จำไว้ใน localStorage
+function clearRefundNotice() {
+  localStorage.removeItem('wash_refund_notice');
+  $('#refund-notice').classList.add('hidden');
+}
+
+// เลือกวิธีชำระเงิน (QR / เหรียญ) และสลับ panel ที่แสดง
 function setPayMethod(method) {
   payMethod = method;
   document.querySelectorAll('.pay-option').forEach(b => b.classList.toggle('active', b.dataset.pay === method));
@@ -56,6 +94,7 @@ function setPayMethod(method) {
   if (method === 'qr' && selectedMachine) loadQr(selectedMachine.price);
 }
 
+// โหลดค่าตั้งต้นจาก /api/config (มี PromptPay พร้อมไหม, โหมด DEMO, เหรียญที่รับ)
 async function loadConfig() {
   try {
     const res = await fetch('/api/config');
@@ -78,6 +117,8 @@ async function loadConfig() {
   }
 }
 
+// ขอ QR PromptPay ตามจำนวนเงินจาก /api/promptpay-qr แล้วแสดงในกล่อง QR
+// ถ้าสร้างไม่ได้จะ fallback ไปใช้รูป QR ตัวอย่าง (ห้ามโอนเงินจริง)
 async function loadQr(amount) {
   const box = $('#qr-box');
   if (!box) return;
@@ -213,6 +254,7 @@ function onLogout() {
   location.reload();
 }
 
+// ดึงสถานะล่าสุดจาก /api/state ทุก 3 วินาที แล้วอัปเดตหน้าจอ
 async function poll() {
   if (!me) return;
   try {
@@ -223,6 +265,7 @@ async function poll() {
   } catch (err) {}
 }
 
+// วาดการ์ดตู้ซักผ้าทั้งหมด พร้อมปุ่มจองเฉพาะตู้ที่ว่าง
 function renderMachines(machines) {
   const grid = $('#machines-grid');
   grid.innerHTML = '';
@@ -278,6 +321,7 @@ function renderMachines(machines) {
   updateMiniCounts();
 }
 
+// แสดงการ์ด "กำลังซัก" ของลูกบ้าน พร้อมนับถอยหลัง/ปุ่มยกเลิก
 function renderMyBooking(b) {
   curBooking = b;
   const card = $('#my-booking');
@@ -335,6 +379,7 @@ function updateMiniCounts() {
   });
 }
 
+// ยืนยันการจอง: ส่งข้อมูลตู้/เวลา/วิธีชำระไปที่ POST /api/book
 async function confirmBook() {
   if (!selectedMachine) return;
   const minutes = parseInt($('#duration').value, 10);
@@ -363,21 +408,32 @@ async function confirmBook() {
   }
 }
 
+// ยกเลิกการจองของลูกบ้าน
+// ถ้าจองนี้ชำระด้วย QR แล้ว เซิร์ฟเวอร์จะตอบ refund.required = true
+// แล้วหน้าเว็บจะแสดงข้อความว่าจะโอนเงินคืนผ่าน PromptPay ตามเบอร์ที่ลงทะเบียน
 async function cancelBooking() {
   if (!curBooking || curBooking.finished) return;
   if (!confirm('ต้องการยกเลิกการจองนี้หรือไม่?')) return;
+  const cancelledId = curBooking.id;
   try {
     const res = await fetch('/api/cancel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room: me.room, code: me.code, bookingId: curBooking.id })
+      body: JSON.stringify({ room: me.room, code: me.code, bookingId: cancelledId })
     });
     const data = await res.json();
     if (data.ok) {
-      localStorage.setItem('wash_notified_' + curBooking.id, '1');
+      localStorage.setItem('wash_notified_' + cancelledId, '1');
       $('#done-banner').classList.add('hidden');
       doneDeadline = null;
-      showToast('ยกเลิกการจองแล้ว', 'info');
+      if (data.refund && data.refund.required) {
+        // จำข้อความไว้ เพื่อให้ยังเห็นแม้รีเฟรชหน้า
+        localStorage.setItem('wash_refund_notice', JSON.stringify({ ...data.refund, bookingId: cancelledId }));
+        renderRefundNotice(data.refund);
+        showToast('ยกเลิกการจองแล้ว · ระบบจะโอนเงินคืนผ่าน PromptPay', 'info', 5000);
+      } else {
+        showToast('ยกเลิกการจองแล้ว', 'info');
+      }
       poll();
     } else {
       showToast(data.error, 'error');
@@ -387,6 +443,7 @@ async function cancelBooking() {
   }
 }
 
+// จุดเริ่มต้นของหน้าเว็บ: ผูก event ทั้งหมด แล้วโหลดผู้ใช้ที่เคยล็อกอินไว้
 function init() {
   $('#login-form').addEventListener('submit', onLogin);
   $('#logout-btn').addEventListener('click', onLogout);
@@ -396,11 +453,18 @@ function init() {
   });
   $('#close-modal').addEventListener('click', () => $('#modal').classList.add('hidden'));
   $('#cancel-booking').addEventListener('click', cancelBooking);
+  $('#close-refund-notice').addEventListener('click', clearRefundNotice);
   $('#close-done').addEventListener('click', () => {
     $('#done-banner').classList.add('hidden');
     dismissedBannerId = curBooking ? curBooking.id : null;
     doneDeadline = null;
   });
+  // ถ้าเคยยกเลิกการจองที่จ่าย QR แล้ว ให้แสดงข้อความคืนเงินต่อหลังรีเฟรช
+  const savedRefund = localStorage.getItem('wash_refund_notice');
+  if (savedRefund) {
+    try { renderRefundNotice(JSON.parse(savedRefund)); }
+    catch (e) { localStorage.removeItem('wash_refund_notice'); }
+  }
   const saved = localStorage.getItem('wash_user');
   if (saved) {
     try {

@@ -238,8 +238,47 @@ th { color: var(--blue-800); font-weight: 600; background: var(--blue-50); }
 .tag.cancelled { background: #e2e8f0; color: #475569; }
 .tag.running { background: #fee2e2; color: #b91c1c; }
 .tag.checking { background: #fef3c7; color: #92400e; }
+.tag.refund-pending { background: #fef3c7; color: #92400e; }
+.tag.refunded { background: #dbeafe; color: #1d4ed8; }
+
+/* Refund notice (หน้าลูกบ้าน) */
+.refund-card { background: #fffbeb; border-color: #fde68a; border-left: 5px solid #d97706; }
+.refund-card h3 { color: #92400e; }
+.refund-card p { color: #78350f; line-height: 1.6; }
+.refund-card .btn { margin-top: 12px; }
+
+/* Refund alerts (หน้าแอดมิน) */
+.alert-card.refund { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+.alert-card.refund strong { color: #92400e; }
 
 #done-remain { font-size: .9rem; font-weight: 500; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+/* Dashboard (หน้าแอดมิน) */
+.dashboard-card { border-top: 3px solid var(--blue-600); }
+.dashboard-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.dashboard-head h3 { margin-bottom: 2px; }
+.dashboard-controls { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.dashboard-controls label { margin: 0 0 4px; }
+.dashboard-controls input { width: auto; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--blue-50); border: 1px solid var(--blue-100); border-radius: 10px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px;
+}
+.stat-card span { font-size: .82rem; color: var(--muted); }
+.stat-card strong { font-size: 1.8rem; color: var(--blue-800); font-variant-numeric: tabular-nums; }
+.stat-card small { font-size: .78rem; color: var(--muted); }
+.stat-card.income { background: #f0fdf4; border-color: #bbf7d0; }
+.stat-card.income strong { color: #15803d; }
+.stat-card.refund { background: #fffbeb; border-color: #fde68a; }
+.stat-card.refund strong { color: #b45309; }
+.dashboard-machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.dash-machine {
+  background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--blue-500);
+  border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.dash-machine strong { color: var(--blue-800); font-size: .95rem; }
+.dash-machine span { color: var(--muted); font-size: .85rem; }
 
 /* Mobile */
 @media (max-width: 560px) {
@@ -254,6 +293,9 @@ th { color: var(--blue-800); font-weight: 600; background: var(--blue-50); }
   .alert-card .btn { width: 100%; }
   .toast { font-size: .9rem; padding: 10px 14px; }
   .history-controls { grid-template-columns: 1fr; }
+  .dashboard-head { align-items: flex-start; flex-direction: column; }
+  .dashboard-controls { width: 100%; }
+  .dashboard-controls input { flex: 1; }
   .card { padding: 16px; }
   th, td { padding: 8px 6px; font-size: .85rem; }
 }
